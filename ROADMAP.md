@@ -215,6 +215,39 @@ more "retry delay" omissions from the channel-enumeration sweep — DESIGN's
 `WithoutPublic` table row, README's "at the source" paragraph, `format.go`'s
 `detailed` comment — caught up.
 
+### 7. Companion static-analysis lint for the typed-nil footgun
+
+`Wrap` / `WrapSkip` and `grpcerr.FromError` / `FromStatus` all return
+`*Error` and pass a nil input through unchanged, which is what keeps chained
+builder calls safe (§4.1, §9) — but the same property means
+`return errtrail.Wrap(err, "...")` from a function typed `error`, without a
+guarding `if err != nil`, silently turns a nil-error success path into a
+non-nil error (the typed-nil footgun; documented at error.go:74-81,
+DESIGN.md §4.1/§9). Especially easy to introduce en masse when migrating
+from another error library whose `Wrap` returns `error` (a previously-safe
+`return otherlib.Wrap(err, "...")` stays syntactically identical after a
+mechanical find/replace onto `errtrail.Wrap`, so the code still compiles and
+looks unchanged while silently gaining the footgun).
+
+This is structural, not a bug: closing it inside the API would mean `Wrap` /
+`WrapSkip` returning `error` instead of `*Error`, which breaks chained
+builder calls (`error` has no `WithPublic`/`With`/etc.) and would be a
+breaking change under the v1.0 SemVer promise. Not pursued for that reason —
+the footgun is the accepted cost of the chaining ergonomics, not an oversight.
+
+Instead, a `go vet`-compatible analyzer (in the spirit of `bodyclose` /
+`sqlclosecheck`) could flag the unguarded pattern at each call site without
+touching the public API: `errtrail.Wrap(...)`, `errtrail.WrapSkip(...)`,
+`grpcerr.FromError(...)`, or `grpcerr.FromStatus(...)` returned (directly, or
+via a variable) from a function whose result type is the `error` interface,
+with no enclosing `if err != nil` (or equivalent) guard between the call and
+the return. Ship as a separate module/binary so the core stays
+dependency-free.
+
+Candidates only — not scheduled; adopt when a concrete migration (a
+large-scale replacement of another error library) makes the risk concrete
+rather than theoretical.
+
 ## Explicitly rejected (do not revisit without new evidence)
 
 - **Full stack traces (opt-in or otherwise)** — one frame per wrap is the

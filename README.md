@@ -199,6 +199,12 @@ if err != nil {
 }
 ```
 
+> **⚠️ Typed-nil footgun, again.** `FromError` / `FromStatus` also return
+> `*Error`, not `error` — the same footgun as `Wrap` (see above). Keep the
+> `if err != nil` guard around the call, as in the example above, rather than
+> `return grpcerr.FromError(err)` unconditionally from a function whose
+> signature is `error`.
+
 Custom-code recovery requires the `ErrorInfo.Reason` to name a locally
 registered code *and* its registered gRPC code to match the wire code. If the
 client also talks to services outside your taxonomy, tighten it further with
