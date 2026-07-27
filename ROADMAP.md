@@ -215,7 +215,7 @@ more "retry delay" omissions from the channel-enumeration sweep — DESIGN's
 `WithoutPublic` table row, README's "at the source" paragraph, `format.go`'s
 `detailed` comment — caught up.
 
-### 7. Companion static-analysis lint for the typed-nil footgun
+### 7. Mechanically catching the typed-nil footgun — staticcheck SA4023 already does it
 
 `Wrap` / `WrapSkip` and `grpcerr.FromError` / `FromStatus` all return
 `*Error` and pass a nil input through unchanged, which is what keeps chained
@@ -235,18 +235,42 @@ builder calls (`error` has no `WithPublic`/`With`/etc.) and would be a
 breaking change under the v1.0 SemVer promise. Not pursued for that reason —
 the footgun is the accepted cost of the chaining ergonomics, not an oversight.
 
-Instead, a `go vet`-compatible analyzer (in the spirit of `bodyclose` /
-`sqlclosecheck`) could flag the unguarded pattern at each call site without
-touching the public API: `errtrail.Wrap(...)`, `errtrail.WrapSkip(...)`,
-`grpcerr.FromError(...)`, or `grpcerr.FromStatus(...)` returned (directly, or
-via a variable) from a function whose result type is the `error` interface,
-with no enclosing `if err != nil` (or equivalent) guard between the call and
-the return. Ship as a separate module/binary so the core stays
-dependency-free.
+The obvious answer would be a companion `go vet`-style analyzer (in the
+spirit of `bodyclose` / `sqlclosecheck`) that flags the unguarded pattern at
+each call site without touching the public API. **Measured first, and it
+turned out to be unnecessary: staticcheck's SA4023 already covers it**, and
+staticcheck ships in golangci-lint's `default: standard` set — the same set
+this repo's own `.golangci.yml` enables. Verified 2026-07-27 against a scratch
+module importing errtrail via `replace` (Go 1.26.5, golangci-lint v2.12.2),
+one function per shape:
 
-Candidates only — not scheduled; adopt when a concrete migration (a
-large-scale replacement of another error library) makes the risk concrete
-rather than theoretical.
+| Shape | Flagged |
+|---|---|
+| Unguarded `return errtrail.Wrap(err, …)` from an `error`-typed func | ✔ |
+| Same, via an intermediate local variable | ✔ |
+| `var e error = errtrail.Wrap(nil, …)` then `e != nil` | ✔ |
+| Caller's `if err != nil` on such a function | ✔ |
+| …with the buggy function in a **different package** | ✔ |
+| …reached **transitively** through a propagation layer, cross-package | ✔ |
+| Correct guarded form (`if err != nil { return Wrap(…) }`) | — (no false positive) |
+| Factory returning `*Error`, called with nil (the `WrapSkip` pattern, §4) | — (no false positive) |
+
+The transitive/cross-package rows are the decisive ones: errtrail's whole
+model is middle layers propagating a wrapped error upward, so a check that
+lost the fact across a package or a propagation hop would have been useless
+here. It does not. Diagnostics land primarily on the **comparison** site
+(`this comparison is always true`) with `related information` pointing back
+at the offending function; exit status is 1, so it gates CI.
+
+One residual gap: a buggy function whose result is *never* compared against
+nil anywhere in the analyzed code produces no diagnostic (nothing has
+observed the wrong answer yet). In practice something eventually compares —
+and if that something is outside the analyzed module, so is the bug's
+blast radius.
+
+**Action: none in this repo — it's a consumer-side CI recommendation**, now
+noted next to the README's typed-nil callout. Do not build a custom analyzer
+without new evidence that SA4023 misses a shape that matters.
 
 ## Explicitly rejected (do not revisit without new evidence)
 
