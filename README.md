@@ -92,6 +92,14 @@ func (s *Service) Profile(ctx context.Context, id string) (*Profile, error) {
 > error holding a nil pointer, even on the success path. Keep the `if err != nil`
 > guard (as above) rather than `return errtrail.Wrap(err, "...")` at the end of a
 > function.
+>
+> You don't have to catch this by eye: **staticcheck's SA4023 flags it**, including
+> across packages and through intermediate propagation layers, with no false
+> positive on the guarded form or on `*Error`-returning factories. It's in
+> golangci-lint's `default: standard` set, so enabling staticcheck in your own CI
+> is the mechanical guard — worth doing especially when migrating onto errtrail
+> from an error library whose `Wrap` returns `error`, where the old call sites stay
+> syntactically identical and silently acquire the footgun.
 
 ### 3. At the boundary — log once, then respond
 
