@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22.x verifies the go.mod floor; stable catches regressions on the latest release.
-        go-version: ['1.22.x', 'stable']
+        # 1.26.12 verifies the go.mod floor; stable catches regressions on the latest release.
+        go-version: ['1.26.12', 'stable']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -36,10 +36,10 @@ jobs:
       fail-fast: false
       matrix:
         # Submodules with their own go.mod, tested against the local core.
-        # 1.25.x verifies the submodules' go.mod floor, mirroring core's
-        # 1.22.x; stable catches regressions on the latest release.
+        # 1.26.12 verifies the shared go.mod floor; stable catches regressions
+        # on the latest release.
         module: ['grpcerr', 'otelerr']
-        go-version: ['1.25.x', 'stable']
+        go-version: ['1.26.12', 'stable']
     defaults:
       run:
         working-directory: ${{ matrix.module }}
@@ -75,10 +75,10 @@ jobs:
         with:
           go-version: stable
       - name: install golangci-lint
-        # Pinned to match the version used locally; bump deliberately.
+        # Pinned to support the stable Go toolchain; bump deliberately.
         run: |
           curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
-            | sh -s -- -b "$(go env GOPATH)/bin" v2.12.2
+            | sh -s -- -b "$(go env GOPATH)/bin" v2.15.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: use the local core module
         # Same replace as the submodule test job: lint HEAD against HEAD.

@@ -4,7 +4,7 @@ A Go error library for web services (HTTP / gRPC).
 
 - Status: Living document — current as of v1.3
 - Module: `github.com/repenguin22/errtrail`
-- Go: 1.22+ (1.21 is the floor imposed by `log/slog`; development targets 1.22)
+- Go: 1.26.12+ (shared minimum across all modules)
 
 ---
 

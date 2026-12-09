@@ -17,6 +17,10 @@ without a major version bump. See
 
 ## errtrail (core) — `github.com/repenguin22/errtrail`
 
+### Unreleased
+
+- **Changed** The minimum Go version is now 1.26.12 across all three modules.
+
 ### [v1.3.2] — 2026-07-11
 
 Follow-up on the v1.3.1 review-round batch — two spots the sweep still
@@ -316,6 +320,11 @@ changes that would have been breaking after v1.0.
 
 ## errtrail/grpcerr — `github.com/repenguin22/errtrail/grpcerr`
 
+### Unreleased
+
+- **Security** Update gRPC, protobuf, and networking dependencies to patched releases.
+- **Changed** The minimum Go version is now 1.26.12 across all three modules.
+
 ### [grpcerr/v1.3.0] — 2026-07-11
 
 Dynamic retry pushback (ROADMAP §5). Requires core v1.3.0.
@@ -488,6 +497,11 @@ Additive only (ROADMAP §3). Requires core **v1.1.0**.
 ---
 
 ## errtrail/otelerr — `github.com/repenguin22/errtrail/otelerr`
+
+### Unreleased
+
+- **Security** Update OpenTelemetry dependencies to the current release.
+- **Changed** The minimum Go version is now 1.26.12 across all three modules.
 
 ### [otelerr/v1.0.1] — 2026-07-11
 
