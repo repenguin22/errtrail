@@ -19,6 +19,8 @@ without a major version bump. See
 
 ### Unreleased
 
+### [v1.3.3] — 2026-12-09
+
 - **Changed** The minimum Go version is now 1.26.12 across all three modules.
 
 ### [v1.3.2] — 2026-07-11
@@ -322,6 +324,8 @@ changes that would have been breaking after v1.0.
 
 ### Unreleased
 
+### [grpcerr/v1.3.1] — 2026-12-09
+
 - **Security** Update gRPC, protobuf, and networking dependencies to patched releases.
 - **Changed** The minimum Go version is now 1.26.12 across all three modules.
 
@@ -499,6 +503,8 @@ Additive only (ROADMAP §3). Requires core **v1.1.0**.
 ## errtrail/otelerr — `github.com/repenguin22/errtrail/otelerr`
 
 ### Unreleased
+
+### [otelerr/v1.0.2] — 2026-12-09
 
 - **Security** Update OpenTelemetry dependencies to the current release.
 - **Changed** The minimum Go version is now 1.26.12 across all three modules.
