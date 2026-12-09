@@ -20,7 +20,7 @@ go get github.com/repenguin22/errtrail/grpcerr   # only if you use gRPC
 go get github.com/repenguin22/errtrail/otelerr   # only if you use OpenTelemetry
 ```
 
-The core module supports **Go 1.22+**. The `grpcerr` and `otelerr` modules require **Go 1.25+**, following the minimums of `google.golang.org/grpc` and `go.opentelemetry.io/otel`.
+All three modules require **Go 1.26.12+**. The CI matrix tests this minimum Go 1.26 patch line and the latest stable release.
 
 ## Usage
 

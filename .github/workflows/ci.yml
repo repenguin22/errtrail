@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22.x verifies the go.mod floor; stable catches regressions on the latest release.
-        go-version: ['1.22.x', 'stable']
+        # 1.26.x verifies the go.mod floor; stable catches regressions on the latest release.
+        go-version: ['1.26.x', 'stable']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -36,10 +36,10 @@ jobs:
       fail-fast: false
       matrix:
         # Submodules with their own go.mod, tested against the local core.
-        # 1.25.x verifies the submodules' go.mod floor, mirroring core's
-        # 1.22.x; stable catches regressions on the latest release.
+        # 1.26.x verifies the shared go.mod floor; stable catches regressions
+        # on the latest release.
         module: ['grpcerr', 'otelerr']
-        go-version: ['1.25.x', 'stable']
+        go-version: ['1.26.x', 'stable']
     defaults:
       run:
         working-directory: ${{ matrix.module }}
